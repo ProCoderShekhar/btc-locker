@@ -344,9 +344,12 @@ export class BTCLockerCore {
    * Check if a redeem script has conditional logic (IF/ELSE)
    */
   private hasConditionalLogic(redeemScript: Buffer): boolean {
-    return (
-      redeemScript.includes(bitcoin.opcodes.OP_IF) ||
-      redeemScript.includes(bitcoin.opcodes.OP_NOTIF)
+    const decompiled = bitcoin.script.decompile(redeemScript);
+    if (!decompiled) return false;
+
+    return decompiled.some(
+      (op) =>
+        op === bitcoin.opcodes.OP_IF || op === bitcoin.opcodes.OP_NOTIF
     );
   }
 
